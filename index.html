@@ -2027,6 +2027,7 @@ body[data-scr=menu]::after,body[data-scr=start]::after{background:linear-gradien
 .db-up{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-radius:12px;background:rgba(18,14,30,.8);border:1px solid rgba(167,139,250,.16);font-size:.85rem}.db-up b{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.db-up span{padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.05)}
 .rs-adv{display:flex;flex-direction:column;gap:6px}.rs-adv table td,.rs-adv table th{padding:5px 6px;font-size:.78rem}
 @media(max-width:700px){.cv{grid-template-columns:1fr}.cv-parts div{grid-template-columns:100px minmax(0,1fr) 70px}}
+.dbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.8rem;color:var(--muted);padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
 </style>
 </head>
 <body>
@@ -3270,7 +3271,7 @@ function vStaff(){const R=['coach','analyst','psy'],f=n=>n.toLocaleString('fr-FR
   return '<div class="rs">'+head+'<div class="rs-grid"><section class="rs-panel"><div class="rs-cards sf-cards">'+R.map(card).join('')+'</div><div class="muted small">Le staff agit chaque semaine : progression des joueurs, préparation des matchs, moral et récupération. Cliquez sur un poste pour voir sa fiche et ses candidats.</div></section>'+detail+'</div></div>'}
 
 /* ---------- Version et mise à jour ---------- */
-const QV='2026.11.25-7';
+const QV='2026.12.08-1';
 async function checkUpdate(){try{if(location.protocol==='file:'&&!window.__desktop)return;const base=window.__desktop&&typeof PACK_BASE!=='undefined'?PACK_BASE:'';const r=await fetch(base+'index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const QV='([^']+)'/);
   if(m&&m[1]!==QV&&!document.querySelector('.upd')){document.body.insertAdjacentHTML('beforeend','<div class="upd" role="status">Nouvelle version disponible ('+m[1]+')<button class="btn sm pri" id="updGo">Mettre à jour</button></div>');
     document.getElementById('updGo').onclick=async()=>{try{if(typeof save==='function'&&S)save()}catch(e){}if(window.__desktop){try{const x=await fetch('/__refresh',{cache:'no-store'});if(x.ok){location.reload();return}}catch(e){}document.open();document.write(t.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<script>window.__desktop=1<\/script>'));document.close();return}
@@ -3602,6 +3603,15 @@ function clubSwitch(newId){const old=S.U,ot=S.teams[old];
   const m=S.clubMem[newId];S.infra=m&&m.infra?m.infra:defaultInfra(S.teams[newId]);S.infraQ={};S.rexp=m?m.rexp:0;S.capBoost=m?m.capBoost:0;S.capN=m?m.capN:0;S.partner=m?m.partner:null;S.owner=m?m.owner:null;
   S.attrB=null;S.primeW=0;S.bootS=null;S.wp=null;S.loan=null;S.wcap=null;S.cvHist=[];S.buyS=null;
   me().roster.forEach(id=>{const p=S.players[id];if(p&&p.pc)p.pc=0})}
+
+/* ---------- Version du fichier de joueurs et mise à jour forcée ---------- */
+function dataInfo(){const D=typeof DATA==='string'?DATA:'';if(!D)return{txt:'Aucun fichier de joueurs chargé',ok:0};const m=D.match(/#\s*MAJ\s+(\d\d\/\d\d\/\d{4})/i)||D.match(/relev[ée]es le (\d\d\/\d\d\/\d{4})/i);
+  const t1=(D.split(/\r?\n/).find(l=>/^LCK\|[^|]*\|T1\|TOP\|/.test(l))||'').split('|')[4];return{txt:'Fichier de joueurs '+(m?'du '+m[1]:'chargé')+(t1?' · T1 top : '+t1:''),ok:1}}
+async function forceSync(){try{Object.keys(localStorage).filter(k=>k.startsWith('quintet-pack2:')).forEach(k=>localStorage.removeItem(k))}catch(e){}toast('Téléchargement des fichiers du site…');await syncPack();const i=dataInfo();toast(i.txt,'gold');render()}
+function dataBar(){const i=dataInfo();return '<div class="dbar"><span>'+esc(i.txt)+'</span><button class="btn sm ghost" data-act="forcesync">Mettre à jour depuis le site</button></div>'}
+setTimeout(()=>{ACT.forcesync=()=>{forceSync()};const _vf=vFiles;vFiles=function(){const h=_vf();return h.replace('</main>',dataBar()+'</main>')};
+  const _vs=vStartIn;vStartIn=function(){return _vs().replace('<div class="ch-sep"></div><button class="btn sm ghost" data-act="files">','<div class="ch-sep"></div>'+dataBar()+'<button class="btn sm ghost" data-act="files">')};
+  setInterval(()=>{try{syncPack()}catch(e){}},15*60*1000)},0);
 /* ---------- Partie en continu : chrono, déplacements des 10 joueurs ---------- */
 const SECMIN=1.1,NEXT_T=[4,8,11,13.5,16,19,21.5,23.5,26,29.5,32],DEC_T=[0,6.6,9.6,12.2,14.6,17.6,20.1,22.1,24.6,28.1,30.6];
 const FOUNT={b:[.06,.94],r:[.94,.06]},CAMPS_B=[[.24,.42],[.22,.57],[.36,.6],[.55,.75],[.63,.85],[.44,.81]];
