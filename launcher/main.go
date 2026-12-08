@@ -53,7 +53,7 @@ func gamePage() []byte {
 	if err != nil || len(b) < 1000 {
 		b, _ = webFS.ReadFile("web/index.html")
 	}
-	if !bytes.Contains(b, []byte("window.__desktop=1")) {
+	if !bytes.Contains(b, []byte("<script>window.__desktop=1</script>")) {
 		b = bytes.Replace(b, []byte("<meta charset=\"utf-8\">"), []byte("<meta charset=\"utf-8\">\n<script>window.__desktop=1</script>"), 1)
 	}
 	return b
